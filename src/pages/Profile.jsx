@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/UserService'; 
+import { PageHeader, Avatar } from '../components/ui/Common';
+import { FadeUp } from '../components/ui/Motion';
+import { Icon } from '../components/ui/Icons';
 
 const Profile = () => {
     const [user, setUser] = useState(null);
@@ -63,76 +66,86 @@ const Profile = () => {
         } catch (err) { alert("Failed to update password."); }
     };
 
-    if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-    if (error) return <div className="min-h-screen flex items-center justify-center text-red-600 font-bold">{error}</div>;
+    if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><div className="spinner" /><span className="sr-only">Loading...</span></div>;
+    if (error) return <div className="flex min-h-[60vh] items-center justify-center font-bold text-red-600">{error}</div>;
+
+    const sectionTitle = (color, text, icon) => (
+        <h2 className="mb-6 flex items-center gap-3 text-lg font-extrabold tracking-tight text-slate-800">
+            <span className="grid h-9 w-9 place-items-center rounded-xl text-white" style={{ background: color }}><Icon name={icon} size={17} /></span>
+            {text}
+        </h2>
+    );
 
     return (
-        <div className="min-h-screen bg-slate-50 p-6 md:p-10">
-            <div className="max-w-5xl mx-auto">
-                {/* Header */}
-                <div className="flex justify-between items-center mb-8">
-                    <div>
-                        <h1 className="text-3xl font-black text-slate-900">Manage Portfolio</h1>
-                        <p className="text-slate-500 font-medium">Update your professional profile details</p>
-                    </div>
-                    <button 
-                        onClick={() => navigate('/dashboard')} 
-                        className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-100 transition font-semibold"
-                    >
-                        ← Back to Dashboard
+        <div className="mx-auto max-w-5xl">
+            <PageHeader
+                eyebrow="Account"
+                title="Manage Portfolio"
+                subtitle="Update your professional profile details"
+                actions={
+                    <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+                        <Icon name="back" size={16} /> Back to Dashboard
                     </button>
-                </div>
+                }
+            />
 
-                <div className="grid md:grid-cols-2 gap-8">
-                    {/* Professional Details Section */}
-                    <form onSubmit={handleUpdatePortfolio} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                        <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                            <span className="w-1.5 h-6 bg-indigo-600 rounded-full"></span>
-                            Professional Details
-                        </h2>
+            {user && (
+                <FadeUp delay={0.05} className="glass-card relative mb-8 flex items-center gap-5 overflow-hidden p-6">
+                    <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: 'linear-gradient(90deg,#4F46E5,#7C3AED,#06B6D4)' }} />
+                    <Avatar name={formData.fullName || user.username || user.email} size={64} />
+                    <div className="min-w-0">
+                        <p className="truncate text-xl font-extrabold tracking-tight text-[#0B1220]">{formData.fullName || user.username}</p>
+                        <p className="truncate text-sm font-medium text-slate-500">{user.email}</p>
+                    </div>
+                </FadeUp>
+            )}
+
+            <div className="grid gap-8 md:grid-cols-2">
+                {/* Professional Details Section */}
+                <FadeUp delay={0.1}>
+                    <form onSubmit={handleUpdatePortfolio} className="glass-card h-full p-8">
+                        {sectionTitle('linear-gradient(135deg,#4F46E5,#7C3AED)', 'Professional Details', 'user')}
                         <div className="space-y-4">
-                            <input type="text" placeholder="Full Name" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
-                            <input type="tel" placeholder="Phone Number" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-                            <textarea placeholder="Professional Bio" rows="4" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} />
-                            <input type="url" placeholder="LinkedIn URL" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.linkedInUrl} onChange={(e) => setFormData({...formData, linkedInUrl: e.target.value})} />
-                            <input type="url" placeholder="GitHub URL" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" value={formData.githubUrl} onChange={(e) => setFormData({...formData, githubUrl: e.target.value})} />
-                            <button type="submit" className="w-full py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-bold transition shadow-lg shadow-indigo-200 mt-2">
+                            <input type="text" placeholder="Full Name" className="input" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} />
+                            <input type="tel" placeholder="Phone Number" className="input" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                            <textarea placeholder="Professional Bio" rows="4" className="input" value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} />
+                            <input type="url" placeholder="LinkedIn URL" className="input" value={formData.linkedInUrl} onChange={(e) => setFormData({...formData, linkedInUrl: e.target.value})} />
+                            <input type="url" placeholder="GitHub URL" className="input" value={formData.githubUrl} onChange={(e) => setFormData({...formData, githubUrl: e.target.value})} />
+                            <button type="submit" className="btn btn-primary mt-2 w-full py-3">
                                 Save Portfolio
                             </button>
                         </div>
                     </form>
+                </FadeUp>
 
-                    {/* Side Panel: Resume & Security */}
-                    <div className="space-y-8">
-                        {/* Resume Upload */}
-                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                                <span className="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
-                                Resume
-                            </h2>
-                            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center">
+                {/* Side Panel: Resume & Security */}
+                <div className="space-y-8">
+                    {/* Resume Upload */}
+                    <FadeUp delay={0.2}>
+                        <div className="glass-card p-8">
+                            {sectionTitle('linear-gradient(135deg,#10B981,#06B6D4)', 'Resume', 'upload')}
+                            <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white/60 p-6 text-center transition-colors hover:border-indigo-300">
                                 <input type="file" className="text-sm text-slate-500" onChange={(e) => setResume(e.target.files[0])} />
                             </div>
-                            <button onClick={handleUpload} className="w-full mt-4 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm transition">
+                            <button onClick={handleUpload} className="btn btn-success mt-4 w-full">
                                 Upload Resume
                             </button>
                         </div>
+                    </FadeUp>
 
-                        {/* Password Change */}
-                        <form onSubmit={handlePasswordChange} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
-                            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                                <span className="w-1.5 h-6 bg-red-500 rounded-full"></span>
-                                Change Password
-                            </h2>
+                    {/* Password Change */}
+                    <FadeUp delay={0.3}>
+                        <form onSubmit={handlePasswordChange} className="glass-card p-8">
+                            {sectionTitle('linear-gradient(135deg,#F43F5E,#DC2626)', 'Change Password', 'lock')}
                             <div className="space-y-4">
-                                <input type="password" placeholder="Current Password" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-red-200 outline-none" value={passwords.current} onChange={(e) => setPasswords({...passwords, current: e.target.value})} />
-                                <input type="password" placeholder="New Password" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-red-200 outline-none" value={passwords.new} onChange={(e) => setPasswords({...passwords, new: e.target.value})} />
-                                <button type="submit" className="w-full py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 font-bold transition shadow-lg shadow-red-100">
+                                <input type="password" placeholder="Current Password" className="input" value={passwords.current} onChange={(e) => setPasswords({...passwords, current: e.target.value})} />
+                                <input type="password" placeholder="New Password" className="input" value={passwords.new} onChange={(e) => setPasswords({...passwords, new: e.target.value})} />
+                                <button type="submit" className="btn btn-danger w-full py-3">
                                     Update Password
                                 </button>
                             </div>
                         </form>
-                    </div>
+                    </FadeUp>
                 </div>
             </div>
         </div>

@@ -1,6 +1,8 @@
 import React from 'react';
 import AdminJobForm from '../components/AdminJobForm';
 import { useNavigate } from 'react-router-dom';
+import { PageHeader } from '../components/ui/Common';
+import { FadeUp } from '../components/ui/Motion';
 
 const AdminPostJob = () => {
     const navigate = useNavigate();
@@ -12,16 +14,18 @@ const AdminPostJob = () => {
     };
 
     return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold mb-6">Post a New Job</h1>
+        <div>
+            <PageHeader eyebrow="Recruiting" title="Post a New Job" subtitle="Publish a role and assign it to selected users." />
             {/* Ensure your AdminJobForm component is collecting these fields:
                id, title, companyName, location, description, 
                salary, experienceRequired, skillsRequired, url
             */}
-            <AdminJobForm 
-                onClose={() => navigate(-1)} 
-                onJobPosted={handleJobPosted} 
-            />
+            <FadeUp delay={0.1}>
+                <AdminJobForm 
+                    onClose={() => navigate(-1)} 
+                    onJobPosted={handleJobPosted} 
+                />
+            </FadeUp>
         </div>
     );
 };

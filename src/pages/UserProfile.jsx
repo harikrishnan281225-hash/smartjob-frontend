@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { Avatar } from '../components/ui/Common';
+import { FadeUp, Tilt } from '../components/ui/Motion';
+import { Icon } from '../components/ui/Icons';
 
 const UserProfile = () => {
     const { id } = useParams();
@@ -25,69 +28,77 @@ const UserProfile = () => {
         fetchUserData();
     }, [id]);
 
-    if (loading) return <div className="p-8 text-center text-gray-500">Loading profile...</div>;
-    if (!stats || !stats.user) return <div className="p-8 text-center text-red-500">User not found.</div>;
+    if (loading) return <div className="flex min-h-[50vh] items-center justify-center"><div className="spinner" /><span className="sr-only">Loading profile...</span></div>;
+    if (!stats || !stats.user) return <div className="p-8 text-center font-bold text-red-500">User not found.</div>;
 
     const { user } = stats;
 
     return (
-        <div className="p-8 bg-gray-50 min-h-screen">
-            <button onClick={() => navigate(-1)} className="mb-6 text-gray-600 hover:text-blue-600 font-medium">
-                &larr; Back to Manage Users
+        <div>
+            <button onClick={() => navigate(-1)} className="btn btn-ghost mb-6">
+                <Icon name="back" size={16} /> Back to Manage Users
             </button>
 
-            <div className="max-w-3xl bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <FadeUp className="glass-card max-w-3xl overflow-hidden">
                 {/* Header Section */}
-                <div className="bg-gray-800 p-6 text-white">
-                    <h1 className="text-3xl font-bold">{user.fullName || user.username}</h1>
-                    <p className="text-gray-300 mt-1">{user.email}</p>
+                <div className="relative overflow-hidden p-8 text-white" style={{ background: 'linear-gradient(135deg,#0B1220,#312E81 60%,#4F46E5)' }}>
+                    <div aria-hidden="true" className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-cyan-400/30 blur-3xl" />
+                    <div className="relative flex items-center gap-5">
+                        <Avatar name={user.fullName || user.username} size={72} />
+                        <div className="min-w-0">
+                            <h1 className="truncate text-3xl font-extrabold tracking-tight">{user.fullName || user.username}</h1>
+                            <p className="mt-1 truncate font-medium text-indigo-200">{user.email}</p>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Content Section */}
-                <div className="p-6 space-y-8">
+                <div className="space-y-8 p-7">
                     
                     {/* Portfolio & Socials */}
                     <section>
-                        <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Portfolio & Socials</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <h2 className="eyebrow mb-4">Portfolio & Socials</h2>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {user.portfolioUrl && <SocialLink label="Portfolio" url={user.portfolioUrl} />}
                             {user.linkedInUrl && <SocialLink label="LinkedIn" url={user.linkedInUrl} />}
                             {user.githubUrl && <SocialLink label="GitHub" url={user.githubUrl} />}
-                            {!user.portfolioUrl && !user.linkedInUrl && !user.githubUrl && <p className="text-gray-400 italic">No links provided.</p>}
+                            {!user.portfolioUrl && !user.linkedInUrl && !user.githubUrl && <p className="italic text-slate-400">No links provided.</p>}
                         </div>
                     </section>
 
                     {/* Resume Section */}
-                    <section className="border-t pt-8">
-                        <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Resume</h2>
+                    <section className="border-t border-slate-100 pt-8">
+                        <h2 className="eyebrow mb-4">Resume</h2>
                         {user.resumePath ? (
-                            <div className="flex gap-4">
+                            <div className="flex flex-wrap gap-3">
                                 <a href={`http://localhost:8080/${user.resumePath}`} target="_blank" rel="noopener noreferrer" 
-                                   className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                                   className="btn btn-primary">
                                     View PDF
                                 </a>
                                 <a href={`http://localhost:8080/${user.resumePath}`} download 
-                                   className="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-200 transition">
+                                   className="btn btn-secondary">
                                     Download PDF
                                 </a>
                             </div>
                         ) : (
-                            <p className="text-gray-500 italic">No resume uploaded.</p>
+                            <p className="italic text-slate-400">No resume uploaded.</p>
                         )}
                     </section>
                 </div>
-            </div>
+            </FadeUp>
         </div>
     );
 };
 
 // Simple helper component for consistent links
 const SocialLink = ({ label, url }) => (
-    <a href={url} target="_blank" rel="noopener noreferrer" 
-       className="block p-4 border rounded-lg hover:border-blue-400 hover:bg-blue-50 transition">
-        <span className="text-xs text-gray-500 font-semibold uppercase">{label}</span>
-        <p className="text-blue-600 font-medium truncate">{url.replace(/^https?:\/\//, '')}</p>
-    </a>
+    <Tilt max={5} lift={3} radius={16} glare={false}>
+        <a href={url} target="_blank" rel="noopener noreferrer" 
+           className="block rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50">
+            <span className="eyebrow">{label}</span>
+            <p className="truncate font-bold text-indigo-600">{url.replace(/^https?:\/\//, '')}</p>
+        </a>
+    </Tilt>
 );
 
 export default UserProfile;
