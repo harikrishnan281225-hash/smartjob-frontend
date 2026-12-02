@@ -3,6 +3,8 @@ import UserSelectionModal from './UserSelectionModal';
 import { Field } from './ui/Common';
 import { Icon } from './ui/Icons';
 
+const BASE_URL = import.meta.env.VITE_API_URL;
+
 const AdminJobForm = ({ onClose, onJobPosted }) => {
     const [formData, setFormData] = useState({
         title: '', companyName: '', location: '', salary: '',
@@ -17,7 +19,7 @@ const AdminJobForm = ({ onClose, onJobPosted }) => {
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const response = await fetch('/api/admin/users', {
+                const response = await fetch(`${BASE_URL}/api/admin/users`, {
                     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 if (response.ok) {
@@ -56,7 +58,7 @@ const AdminJobForm = ({ onClose, onJobPosted }) => {
         };
 
         try {
-            const response = await fetch('/api/admin/post-job', {
+            const response = await fetch(`${BASE_URL}/api/admin/post-job`, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',

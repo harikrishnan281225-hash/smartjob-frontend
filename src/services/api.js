@@ -1,7 +1,8 @@
 import axios from 'axios';
 
+const BASE = import.meta.env.VITE_API_URL || 'https://smartjob-backend-duuz.onrender.com';
 const api = axios.create({
-   baseURL: 'https://smartjob-backend-duuz.onrender.com/api',
+    baseURL: `${BASE}/api`,
     headers: {
         'Content-Type': 'application/json',
     }
@@ -22,7 +23,7 @@ api.interceptors.response.use(
     (error) => {
         if (error.response && (error.response.status === 401 || error.response.status === 403)) {
             console.error("Auth error detected, redirecting to login.");
-            localStorage.clear(); 
+            localStorage.clear();
             window.location.href = '/login';
         }
         return Promise.reject(error);
@@ -30,7 +31,7 @@ api.interceptors.response.use(
 );
 
 // --- JOB MANAGEMENT ---
-export const getAllJobs = () => api.get('/jobs/all'); 
+export const getAllJobs = () => api.get('/jobs/all');
 export const getAssignedJobs = () => api.get('/jobs/assigned');
 export const postNewJob = (jobData) => api.post('/admin/post-job', jobData);
 export const assignJob = (assignmentData) => api.post('/admin/assign-job', assignmentData);
@@ -39,12 +40,11 @@ export const updateJobStatus = (jobId, status) => api.put(`/jobs/${jobId}/status
 export const applyForJob = (jobData) => api.post('/jobs/add', jobData);
 
 // --- ADMIN USER MANAGEMENT ---
-export const getAllUsers = () => api.get('/admin/users'); 
+export const getAllUsers = () => api.get('/admin/users');
 export const deleteUser = (userId) => api.delete(`/admin/users/${userId}`);
-export const getUserById = (userId) => api.get(`/admin/user-profile-stats/${userId}`); // Updated to match AdminController
+export const getUserById = (userId) => api.get(`/admin/user-profile-stats/${userId}`);
 
 // --- MESSAGING & BROADCAST ---
-// FIXED: Path updated to /messages/admin/broadcast to match MessageController
 export const sendBroadcast = (broadcastData) => api.post('/messages/admin/broadcast', broadcastData);
 export const getAllMessagesForAdmin = () => api.get('/messages/admin/all-messages');
 export const getMyMessages = () => api.get('/messages/inbox');

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { Avatar } from '../components/ui/Common';
 import { FadeUp, Tilt } from '../components/ui/Motion';
 import { Icon } from '../components/ui/Icons';
@@ -14,10 +14,7 @@ const UserProfile = () => {
     useEffect(() => {
         const fetchUserData = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const res = await axios.get(`http://localhost:8080/api/admin/user-profile-stats/${id}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+               const res = await api.get(`/admin/user-profile-stats/${id}`);
                 setStats(res.data);
             } catch (err) {
                 console.error("Error fetching user profile", err);
@@ -71,11 +68,11 @@ const UserProfile = () => {
                         <h2 className="eyebrow mb-4">Resume</h2>
                         {user.resumePath ? (
                             <div className="flex flex-wrap gap-3">
-                                <a href={`http://localhost:8080/${user.resumePath}`} target="_blank" rel="noopener noreferrer" 
+                                <a href={`${import.meta.env.VITE_API_URL}/${user.resumePath}`} target="_blank" rel="noopener noreferrer" 
                                    className="btn btn-primary">
                                     View PDF
                                 </a>
-                                <a href={`http://localhost:8080/${user.resumePath}`} download 
+                                <a href={`${import.meta.env.VITE_API_URL}/${user.resumePath}`} download 
                                    className="btn btn-secondary">
                                     Download PDF
                                 </a>
