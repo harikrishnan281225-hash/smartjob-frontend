@@ -25,7 +25,7 @@ const Login = () => {
         setNotice('');
 
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await fetch('https://smartjob-backend-duuz.onrender.com/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
@@ -66,7 +66,7 @@ const Login = () => {
     };
 
     const handleGoogleLogin = () => {
-        window.location.href = 'http://localhost:8080/oauth2/authorization/google?mode=login';
+        window.location.href = 'https://smartjob-backend-duuz.onrender.com/oauth2/authorization/google?mode=login';
     };
 
     const handleForgot = () => {

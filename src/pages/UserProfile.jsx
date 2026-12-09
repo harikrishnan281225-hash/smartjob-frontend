@@ -15,7 +15,7 @@ const UserProfile = () => {
         const fetchUserData = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const res = await axios.get(`http://localhost:8080/api/admin/user-profile-stats/${id}`, {
+                const res = await axios.get(`https://smartjob-backend-duuz.onrender.com/api/admin/user-profile-stats/${id}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 setStats(res.data);
@@ -71,11 +71,11 @@ const UserProfile = () => {
                         <h2 className="eyebrow mb-4">Resume</h2>
                         {user.resumePath ? (
                             <div className="flex flex-wrap gap-3">
-                                <a href={`http://localhost:8080/${user.resumePath}`} target="_blank" rel="noopener noreferrer" 
+                                <a href={`https://smartjob-backend-duuz.onrender.com/${user.resumePath}`} target="_blank" rel="noopener noreferrer" 
                                    className="btn btn-primary">
                                     View PDF
                                 </a>
-                                <a href={`http://localhost:8080/${user.resumePath}`} download 
+                                <a href={`https://smartjob-backend-duuz.onrender.com/${user.resumePath}`} download 
                                    className="btn btn-secondary">
                                     Download PDF
                                 </a>

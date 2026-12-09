@@ -13,9 +13,9 @@ export default defineConfig({
     // interfere with CSS or static asset loading
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'https://smartjob-backend-duuz.onrender.com',
         changeOrigin: true,
-        secure: false,
+        secure: true,
       }
     }
   }

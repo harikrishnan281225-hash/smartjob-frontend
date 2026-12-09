@@ -17,7 +17,7 @@ const Register = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch('http://localhost:8080/api/auth/register', {
+            const response = await fetch('https://smartjob-backend-duuz.onrender.com/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
@@ -38,7 +38,7 @@ const Register = () => {
     };
 
     const handleGoogleRegister = () => {
-        window.location.href = 'http://localhost:8080/oauth2/authorization/google?mode=register';
+        window.location.href = 'https://smartjob-backend-duuz.onrender.com/oauth2/authorization/google?mode=register';
     };
 
     return (

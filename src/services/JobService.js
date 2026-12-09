@@ -1,6 +1,6 @@
-const API_URL = 'http://localhost:8080/api/jobs';
-const APP_API_URL = 'http://localhost:8080/api/applications';
-const PROFILE_API_URL = 'http://localhost:8080/api/profile';
+const API_URL = 'https://smartjob-backend-duuz.onrender.com/api/jobs';
+const APP_API_URL = 'https://smartjob-backend-duuz.onrender.com/api/applications';
+const PROFILE_API_URL = 'https://smartjob-backend-duuz.onrender.com/api/profile';
 
 const getHeaders = () => {
     const token = localStorage.getItem('token');

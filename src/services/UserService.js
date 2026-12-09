@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://localhost:8080/api';
+const BASE_URL = 'https://smartjob-backend-duuz.onrender.com/api';
 
 // Create the axios instance
 const api = axios.create({
