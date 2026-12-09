@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { searchJobs } from '../services/SearchService';
 import { addJob } from '../services/JobService';
+import SearchHero from '../components/ui/SearchHero';
+import useRecentSearches from '../components/ui/useRecentSearches';
+import { FadeUp, Tilt, FloatingShapes } from '../components/ui/Motion';
+import { Avatar, PageSpinner } from '../components/ui/Common';
+import { Icon } from '../components/ui/Icons';
+import { SearchResultMeta } from '../components/ui/JobMeta';
 
 const SearchJobs = () => {
     const [query, setQuery] = useState("");
@@ -9,6 +15,20 @@ const SearchJobs = () => {
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const routeLocation = useLocation();
+    const { recent, remember, clear } = useRecentSearches('sjp_recent_user');
+
+    // UI-only: header search hands over ?q=... (prefills the box, does not auto-search)
+    useEffect(() => {
+        const q = new URLSearchParams(routeLocation.search).get('q');
+        if (q) setQuery(q);
+    }, [routeLocation.search]);
+
+    // UI-only: remember a search once it has returned results (handleSearch is untouched)
+    useEffect(() => {
+        if (results.length > 0) remember(query, location);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [results]);
 
     const handleSearch = async () => {
         if (!query.trim()) {
@@ -65,65 +85,79 @@ const SearchJobs = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 px-4 py-8 md:px-8">
-            <div className="max-w-6xl mx-auto">
-                <header className="flex justify-between items-center mb-8">
+        <div className="relative">
+            <FloatingShapes />
+            <div className="relative z-10">
+                <FadeUp as="header" className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Find Opportunities</h1>
-                        <p className="text-gray-500">Search for jobs and add them to your board</p>
+                        <p className="eyebrow mb-2 text-indigo-500">Discover</p>
+                        <h1 className="h-page">Find Opportunities</h1>
+                        <p className="sub-page">Search for jobs and add them to your board</p>
                     </div>
-                    <button
-                        onClick={() => navigate('/dashboard')}
-                        className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition"
-                    >
-                        ← Back to Dashboard
+                    <button onClick={() => navigate('/dashboard')} className="btn btn-dark self-start max-sm:w-full">
+                        <Icon name="back" size={16} /> Back to Dashboard
                     </button>
-                </header>
+                </FadeUp>
 
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col md:flex-row gap-4 mb-8">
-                    <input
-                        type="text"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                        className="flex-grow p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                        placeholder="Job title (e.g., Full Stack Developer)"
-                    />
-                    <input
-                        type="text"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                        className="w-full md:w-1/3 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                        placeholder="Location (e.g., Chennai)"
-                    />
-                    <button
-                        onClick={handleSearch}
-                        disabled={loading}
-                        className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:bg-gray-400"
-                    >
-                        {loading? "Searching..." : "Search"}
-                    </button>
-                </div>
+                <SearchHero
+                    eyebrow="Smart search"
+                    heading="Land your next role"
+                    text="Search thousands of live listings and drop the best ones straight onto your Kanban board."
+                    query={query} setQuery={setQuery}
+                    location={location} setLocation={setLocation}
+                    onSearch={handleSearch} loading={loading} enterToSearch
+                    queryPlaceholder="Job title (e.g., Full Stack Developer)"
+                    locationPlaceholder="Location (e.g., Chennai)"
+                    recent={recent} onClearRecent={clear}
+                />
 
-                {loading? <p className="text-center text-gray-500">Searching jobs...</p> : (
+                {loading? (
+                    <PageSpinner label="Searching jobs..." />
+                ) : (
                     <ul className="space-y-4">
-                        {results.map((job) => (
-                            <li key={job.job_id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between md:items-center gap-4 hover:border-blue-500 transition">
-                                <div className="flex-1">
-                                    <h3 className="font-bold text-lg text-gray-900">{job.job_title}</h3>
-                                    <p className="text-gray-600 mb-2">{job.employer_name} • {job.job_city || ''} {job.job_country || ''}</p>
-                                    <a href={job.job_apply_link} target="_blank" rel="noreferrer" className="text-blue-600 underline text-sm hover:text-blue-800">View Original Posting</a>
-                                </div>
-                                <button
-                                    onClick={() => handleAddJob(job)}
-                                    className="bg-green-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-green-700 transition self-start md:self-center"
-                                >
-                                    + Add to Dashboard
-                                </button>
-                            </li>
+                        {results.map((job, index) => (
+                            <FadeUp as="li" key={job.job_id} delay={Math.min(index, 8) * 0.06}>
+                                <Tilt max={4} lift={4}>
+                                    <div className="glass-card hoverable flex flex-col justify-between gap-4 p-5 sm:p-6 md:flex-row md:items-center">
+                                        <div className="flex min-w-0 flex-1 items-start gap-4">
+                                            <Avatar name={job.employer_name} size={54} round={false} />
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="text-lg font-extrabold tracking-tight text-[#2B1A12]">{job.job_title}</h3>
+                                                <p className="font-medium text-slate-500">{job.employer_name}</p>
+                                                <SearchResultMeta job={job} />
+                                                <div className="mb-1" />
+                                                <a href={job.job_apply_link} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-800">
+                                                    View Original Posting <Icon name="link" size={13} />
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <button onClick={() => handleAddJob(job)} className="btn btn-success w-full md:w-auto md:self-center">
+                                            <Icon name="plus" size={16} /> Add to Dashboard
+                                        </button>
+                                    </div>
+                                </Tilt>
+                            </FadeUp>
                         ))}
                     </ul>
+                )}
+
+                {results.length === 0 && !loading && (
+                    <div className="grid gap-5 md:grid-cols-3">
+                        {[
+                            ['search', 'Search', 'Type a role and optional city.'],
+                            ['eye', 'Review', 'Open the original posting to read more.'],
+                            ['plus', 'Track', 'Add it to your board and follow progress.'],
+                        ].map(([icon, title, text], i) => (
+                            <FadeUp key={title} delay={0.2 + i * 0.1}>
+                                <div className="glass-card h-full p-6">
+                                    <span className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Icon name={icon} size={20} /></span>
+                                    <p className="eyebrow text-indigo-400">Step {i + 1}</p>
+                                    <h3 className="mt-1 text-lg font-extrabold text-[#2B1A12]">{title}</h3>
+                                    <p className="mt-1 text-sm font-medium text-slate-500">{text}</p>
+                                </div>
+                            </FadeUp>
+                        ))}
+                    </div>
                 )}
             </div>
         </div>

@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { ModalShell } from './ui/Motion';
+import { Avatar } from './ui/Common';
+import { Icon } from './ui/Icons';
 
 /**
  * UserSelectionModal component
@@ -17,9 +20,6 @@ const UserSelectionModal = ({ isOpen, onClose, users, onConfirm, initialSelected
         }
     }, [isOpen, JSON.stringify(initialSelectedIds)]); 
 
-    // If modal is closed, return null to remove it from the DOM
-    if (!isOpen) return null;
-
     const toggleUser = (id) => {
         setSelectedIds(prev => 
             prev.includes(id) ? prev.filter(uid => uid !== id) : [...prev, id]
@@ -27,80 +27,78 @@ const UserSelectionModal = ({ isOpen, onClose, users, onConfirm, initialSelected
     };
 
     // Filter logic for search bar
-    const filteredUsers = users.filter(user => 
+    const filteredUsers = (users || []).filter(user => 
         (user.username && user.username.toLowerCase().includes(searchTerm.toLowerCase())) || 
         (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
+    // ModalShell renders nothing while closed (same as returning null)
     return (
-        <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
+        <ModalShell open={isOpen} onClose={onClose}>
+            <div className="overflow-hidden rounded-3xl bg-white shadow-2xl max-sm:flex max-sm:flex-col">
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100">
-                    <h2 className="text-xl font-bold text-gray-900">Select Users to Assign</h2>
-                    <p className="text-sm text-gray-500">Pick users from the list to assign this job</p>
+                <div className="relative overflow-hidden p-6 text-white" style={{ background: 'linear-gradient(135deg,#1F7A8C,#186474)' }}>
+                    <div aria-hidden="true" className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/15 blur-2xl" />
+                    <h2 className="relative pr-12 text-xl font-extrabold tracking-tight">Select Users to Assign</h2>
+                    <p className="relative text-sm font-medium text-indigo-100">Pick users from the list to assign this job</p>
                 </div>
 
                 {/* Search Bar */}
-                <div className="px-6 py-4 bg-gray-50">
-                    <input 
-                        type="text" 
-                        placeholder="Search by name or email..." 
-                        className="w-full p-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
+                <div className="bg-slate-50 px-6 py-4">
+                    <div className="input-wrap">
+                        <Icon name="search" className="lead" />
+                        <input 
+                            type="text" 
+                            placeholder="Search by name or email..." 
+                            className="input input-icon"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
                 </div>
 
                 {/* User List */}
-                <div className="max-h-72 overflow-y-auto px-2 py-2">
+                <div className="max-h-72 space-y-1 overflow-y-auto px-3 py-3 max-sm:max-h-none max-sm:flex-1">
                     {filteredUsers.length > 0 ? (
                         filteredUsers.map(user => (
                             <div 
                                 key={user.id} 
                                 onClick={() => toggleUser(user.id)}
-                                className={`flex items-center gap-4 p-3 rounded-xl cursor-pointer transition-all ${
-                                    selectedIds.includes(user.id) ? 'bg-blue-50 ring-1 ring-blue-200' : 'hover:bg-gray-50'
+                                className={`flex min-h-[56px] cursor-pointer items-center gap-4 rounded-2xl p-3 transition-all duration-200 ${
+                                    selectedIds.includes(user.id) ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'hover:bg-slate-50'
                                 }`}
                             >
                                 <input 
                                     type="checkbox" 
                                     checked={selectedIds.includes(user.id)} 
                                     readOnly
-                                    className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="h-6 w-6 cursor-pointer rounded accent-indigo-600"
                                 />
-                                <div className="flex flex-col">
-                                    <span className="font-semibold text-gray-800">{user.username}</span>
-                                    <span className="text-xs text-gray-500">{user.email}</span>
+                                <Avatar name={user.username || user.email} size={36} />
+                                <div className="flex min-w-0 flex-col">
+                                    <span className="truncate font-bold text-slate-800">{user.username}</span>
+                                    <span className="truncate text-xs text-slate-500">{user.email}</span>
                                 </div>
                             </div>
                         ))
                     ) : (
-                        <div className="p-8 text-center text-gray-400">
+                        <div className="p-8 text-center text-slate-400">
                             <p>No users found matching "{searchTerm}"</p>
                         </div>
                     )}
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 flex justify-end gap-3">
-                    <button 
-                        type="button"
-                        onClick={onClose} 
-                        className="px-5 py-2.5 text-gray-600 font-medium hover:bg-gray-100 rounded-xl transition"
-                    >
+                <div className="actions-m flex flex-col-reverse gap-3 border-t border-slate-100 p-5 sm:flex-row sm:justify-end">
+                    <button type="button" onClick={onClose} className="btn btn-ghost">
                         Cancel
                     </button>
-                    <button 
-                        type="button"
-                        onClick={() => { onConfirm(selectedIds); onClose(); }} 
-                        className="px-6 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200"
-                    >
+                    <button type="button" onClick={() => { onConfirm(selectedIds); onClose(); }} className="btn btn-primary">
                         Confirm Selection ({selectedIds.length})
                     </button>
                 </div>
             </div>
-        </div>
+        </ModalShell>
     );
 };
 

@@ -30,7 +30,12 @@ const OAuth2RedirectHandler = () => {
         }
     }, [location, navigate]);
 
-    return <div>Authenticating... Please wait.</div>;
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#FAF6F2]">
+            <div className="spinner" />
+            <p className="font-semibold text-slate-500">Authenticating... Please wait.</p>
+        </div>
+    );
 };
 
 export default OAuth2RedirectHandler;

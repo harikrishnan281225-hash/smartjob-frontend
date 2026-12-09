@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { getAllUsers, deleteUser, sendBroadcast, sendMessage } from '../services/api'; 
 import { useNavigate } from 'react-router-dom';
+import { FadeUp, AnimatedCounter, ModalShell } from '../components/ui/Motion';
+import { Avatar, PageHeader, PageSpinner } from '../components/ui/Common';
+import { displayNameOf } from '../components/ui/helpers';
+import { Icon } from '../components/ui/Icons';
 
 const ManageUsers = () => {
     const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true); // UI only: spinner while the list loads
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedUserIds, setSelectedUserIds] = useState([]);
     
@@ -20,6 +25,7 @@ const ManageUsers = () => {
             const response = await getAllUsers();
             setUsers(Array.isArray(response.data) ? response.data : []);
         } catch (error) { console.error("Error loading users", error); }
+        finally { setLoading(false); }
     };
 
     const handleDelete = async (userId) => {
@@ -56,77 +62,139 @@ const ManageUsers = () => {
         (user.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     );
 
+    const roleOf = (user) => String(user.role || 'USER').replace('ROLE_', '').toUpperCase();
+
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
+        <div>
             {/* Header Area */}
-            <div className="flex justify-between items-end mb-8">
-                <div>
-                    <h1 className="text-4xl font-black text-gray-900 tracking-tight">User Registry</h1>
-                    <p className="text-gray-500 mt-2 font-medium">Manage your portal's user base and communication.</p>
-                </div>
-                <div className="bg-white px-6 py-3 rounded-xl border border-gray-200 shadow-sm">
-                    <span className="text-gray-500 text-sm font-semibold uppercase">Total Users</span>
-                    <p className="text-3xl font-bold text-blue-600">{users.length}</p>
-                </div>
-            </div>
-            
-            {/* Toolbar */}
-            <div className="mb-6 flex gap-4 items-center bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
-                <input 
-                    type="text" 
-                    placeholder="Filter users by name or email..." 
-                    className="w-full bg-transparent p-3 outline-none text-gray-700" 
-                    onChange={(e) => setSearchTerm(e.target.value)} 
-                />
-                {selectedUserIds.length > 0 && (
-                    <button onClick={() => { setTargetUser(null); setIsMessageModalOpen(true); }} className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200">
-                        Broadcast ({selectedUserIds.length})
-                    </button>
-                )}
-            </div>
-
-            {/* Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <table className="w-full">
-                    <thead className="bg-gray-50">
-                        <tr className="text-left text-gray-400 uppercase text-xs tracking-widest font-bold">
-                            <th className="p-6">Select</th>
-                            <th className="p-6">User Details</th>
-                            <th className="p-6 text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {filteredUsers.map(user => (
-                            <tr key={user.id} className="hover:bg-blue-50/30 transition group">
-                                <td className="p-6"><input type="checkbox" className="w-5 h-5 rounded border-gray-300" onChange={() => toggleUserSelection(user.id)} /></td>
-                                <td className="p-6">
-                                    <p className="font-bold text-gray-900">{user.username}</p>
-                                    <p className="text-gray-500 text-sm">{user.email}</p>
-                                </td>
-                                <td className="p-6 flex justify-center gap-3">
-                                    <button onClick={() => navigate(`/admin/user-profile/${user.id}`)} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-200 text-sm">View Profile</button>
-                                    <button onClick={() => { setTargetUser(user); setIsMessageModalOpen(true); }} className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-semibold hover:bg-blue-100 text-sm">Message</button>
-                                    <button onClick={() => handleDelete(user.id)} className="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-semibold hover:bg-red-100 text-sm">Delete</button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Modal */}
-            {isMessageModalOpen && (
-                <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-lg border border-gray-100">
-                        <h2 className="text-2xl font-black mb-6">{targetUser ? "Direct Message" : "New Broadcast"}</h2>
-                        <textarea className="w-full p-4 bg-gray-50 rounded-2xl mb-6 outline-none focus:ring-2 ring-blue-500" rows="5" value={messageContent} onChange={(e) => setMessageContent(e.target.value)} placeholder="What would you like to send?" />
-                        <div className="flex justify-end gap-3">
-                            <button onClick={() => setIsMessageModalOpen(false)} className="px-6 py-3 font-bold text-gray-500">Cancel</button>
-                            <button onClick={handleSendAction} className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700">Send Message</button>
+            <PageHeader
+                eyebrow="Administration"
+                title="User Registry"
+                subtitle="Manage your portal's user base and communication."
+                actions={
+                    <div className="glass-card flex items-center gap-4 px-6 py-3">
+                        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Icon name="users" size={20} /></span>
+                        <div>
+                            <span className="eyebrow">Total Users</span>
+                            <p className="text-3xl font-extrabold leading-none tracking-tight text-indigo-600"><AnimatedCounter value={users.length} /></p>
                         </div>
                     </div>
+                }
+            />
+            
+            {/* Toolbar */}
+            <FadeUp delay={0.1} className="glass-card mb-6 flex items-center gap-4 p-2.5">
+                <div className="input-wrap flex-grow">
+                    <Icon name="search" className="lead" />
+                    <input 
+                        type="text" 
+                        placeholder="Filter users by name or email..." 
+                        className="w-full rounded-xl bg-transparent py-3 pl-12 pr-3 font-medium text-slate-700 outline-none placeholder:text-slate-400" 
+                        onChange={(e) => setSearchTerm(e.target.value)} 
+                    />
+                </div>
+                {selectedUserIds.length > 0 && (
+                    <button onClick={() => { setTargetUser(null); setIsMessageModalOpen(true); }} className="btn btn-primary max-sm:hidden">
+                        <Icon name="send" size={16} /> Broadcast ({selectedUserIds.length})
+                    </button>
+                )}
+            </FadeUp>
+
+            {selectedUserIds.length > 0 && (
+                <button onClick={() => { setTargetUser(null); setIsMessageModalOpen(true); }} className="btn btn-primary mb-6 w-full sm:hidden">
+                    <Icon name="send" size={16} /> Broadcast ({selectedUserIds.length})
+                </button>
+            )}
+
+            {loading && <PageSpinner label="Loading users..." />}
+
+            {/* Mobile: one card per user */}
+            {!loading && (
+                <div className="space-y-4 md:hidden">
+                    {filteredUsers.map((user, i) => (
+                        <div key={user.id} className="glass-card rise p-4" style={{ '--i': Math.min(i, 8) }}>
+                            <div className="flex items-start gap-3">
+                                <input type="checkbox" aria-label={`Select ${displayNameOf(user)}`} className="mt-3 h-6 w-6 shrink-0 cursor-pointer rounded accent-indigo-600" onChange={() => toggleUserSelection(user.id)} />
+                                <Avatar name={displayNameOf(user)} size={48} />
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-base font-extrabold text-slate-900">{displayNameOf(user)}</p>
+                                    <p className="truncate text-sm font-medium text-slate-500">{user.email}</p>
+                                    <span className={`pill mt-2 ${roleOf(user) === 'ADMIN' ? 'pill-indigo' : 'pill-cyan'}`}>{roleOf(user)}</span>
+                                </div>
+                            </div>
+                            <div className="mt-4 flex flex-col gap-2.5">
+                                <button onClick={() => navigate(`/admin/user-profile/${user.id}`)} className="btn btn-secondary w-full"><Icon name="eye" size={16} /> View Profile</button>
+                                <button onClick={() => { setTargetUser(user); setIsMessageModalOpen(true); }} className="btn btn-soft w-full"><Icon name="mail" size={16} /> Message</button>
+                                <button onClick={() => handleDelete(user.id)} className="btn btn-danger-soft w-full"><Icon name="trash" size={16} /> Delete</button>
+                            </div>
+                        </div>
+                    ))}
+                    {filteredUsers.length === 0 && (
+                        <div className="glass-card p-8 text-center text-sm font-medium text-slate-400">No users match your filter.</div>
+                    )}
                 </div>
             )}
+
+            {/* Desktop / tablet: table */}
+            <FadeUp delay={0.2} className={`glass-card overflow-hidden max-md:hidden ${loading ? 'hidden' : ''}`}>
+                <div className="overflow-x-auto">
+                    <table className="tbl">
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>User Details</th>
+                                <th className="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredUsers.map((user, i) => (
+                                <tr key={user.id} className="rise group" style={{ '--i': Math.min(i, 12) }}>
+                                    <td><input type="checkbox" className="h-5 w-5 cursor-pointer rounded accent-indigo-600" onChange={() => toggleUserSelection(user.id)} /></td>
+                                    <td>
+                                        <div className="flex items-center gap-4">
+                                            <Avatar name={displayNameOf(user)} size={46} />
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-2">
+                                                    <p className="font-bold text-slate-900">{displayNameOf(user)}</p>
+                                                    <span className={`pill ${roleOf(user) === 'ADMIN' ? 'pill-indigo' : 'pill-cyan'}`}>{roleOf(user)}</span>
+                                                </div>
+                                                <p className="text-sm text-slate-500">{user.email}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div className="flex flex-wrap justify-center gap-2.5">
+                                            <button onClick={() => navigate(`/admin/user-profile/${user.id}`)} className="btn btn-secondary btn-sm"><Icon name="eye" size={14} /> View Profile</button>
+                                            <button onClick={() => { setTargetUser(user); setIsMessageModalOpen(true); }} className="btn btn-soft btn-sm"><Icon name="mail" size={14} /> Message</button>
+                                            <button onClick={() => handleDelete(user.id)} className="btn btn-danger-soft btn-sm"><Icon name="trash" size={14} /> Delete</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {filteredUsers.length === 0 && (
+                                <tr><td colSpan={3} className="py-14 text-center text-sm font-medium text-slate-400">No users match your filter.</td></tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </FadeUp>
+
+            {/* Modal */}
+            <ModalShell open={isMessageModalOpen} onClose={() => setIsMessageModalOpen(false)}>
+                <div className="rounded-3xl border border-white bg-white p-6 pt-8 shadow-2xl sm:p-8">
+                    <div className="mb-6 flex items-center gap-3">
+                        <span className="grid h-11 w-11 place-items-center rounded-2xl text-white" style={{ background: 'linear-gradient(135deg,#1F7A8C,#186474)' }}>
+                            <Icon name={targetUser ? 'mail' : 'send'} size={20} />
+                        </span>
+                        <h2 className="text-2xl font-extrabold tracking-tight">{targetUser ? "Direct Message" : "New Broadcast"}</h2>
+                    </div>
+                    <textarea className="input mb-6 flex-1 sm:flex-none" rows="5" value={messageContent} onChange={(e) => setMessageContent(e.target.value)} placeholder="What would you like to send?" />
+                    <div className="actions-m flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <button onClick={() => setIsMessageModalOpen(false)} className="btn btn-ghost">Cancel</button>
+                        <button onClick={handleSendAction} className="btn btn-primary px-7">Send Message</button>
+                    </div>
+                </div>
+            </ModalShell>
         </div>
     );
 };

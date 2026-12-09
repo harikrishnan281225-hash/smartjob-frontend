@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import UserSelectionModal from './UserSelectionModal';
+import { Field } from './ui/Common';
+import { Icon } from './ui/Icons';
 
 const AdminJobForm = ({ onClose, onJobPosted }) => {
     const [formData, setFormData] = useState({
@@ -79,32 +81,55 @@ const AdminJobForm = ({ onClose, onJobPosted }) => {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="w-full">
-            <h2 className="text-xl font-bold mb-4">Post New Job</h2>
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Job Title" onChange={(e) => handleInputChange('title', e.target.value)} />
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Company Name" onChange={(e) => handleInputChange('companyName', e.target.value)} />
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Location" onChange={(e) => handleInputChange('location', e.target.value)} />
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Salary" onChange={(e) => handleInputChange('salary', e.target.value)} />
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Experience Required" onChange={(e) => handleInputChange('experienceRequired', e.target.value)} />
-            <textarea required className="w-full border p-2 mb-2 h-24 rounded" placeholder="Description" onChange={(e) => handleInputChange('description', e.target.value)} />
-            <input required className="w-full border p-2 mb-2 rounded" placeholder="Skills Required" onChange={(e) => handleInputChange('skillsRequired', e.target.value)} />
-            <input className="w-full border p-2 mb-4 rounded" placeholder="Job URL (Optional)" onChange={(e) => handleInputChange('url', e.target.value)} />
-            
-            <div className="flex justify-between items-center mb-4">
-                <button 
-                    type="button" 
-                    onClick={() => setIsModalOpen(true)}
-                    className="text-blue-600 font-medium underline hover:text-blue-800 transition"
-                >
-                    {selectedUserIds.length > 0 ? `Selected ${selectedUserIds.length} users` : "+ Select Users to Assign"}
-                </button>
+        <form onSubmit={handleSubmit} className="glass-card w-full max-w-5xl">
+            {/* Card header */}
+            <div className="flex items-center gap-4 border-b border-slate-100 px-4 py-5 sm:px-7 md:px-9">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{ background: 'linear-gradient(135deg,#1F7A8C,#186474)', boxShadow: '0 12px 24px -10px rgba(31,122,140,.7)' }}>
+                    <Icon name="filePlus" size={22} />
+                </span>
+                <div>
+                    <h2 className="text-xl font-extrabold tracking-tight text-[#2B1A12]">Post New Job</h2>
+                    <p className="text-sm font-medium text-slate-400">Create a listing and assign it to the right candidates.</p>
+                </div>
             </div>
 
-            <div className="flex justify-end gap-2">
-                <button type="button" onClick={onClose} className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 transition">Cancel</button>
-                <button type="submit" disabled={isLoading} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-blue-300 transition">
-                    {isLoading ? "Posting..." : "Post Job"}
+            <div className="grid gap-x-10 gap-y-8 px-4 py-6 sm:px-7 md:px-9 lg:grid-cols-2">
+                {/* Left column */}
+                <div className="space-y-4">
+                    <p className="eyebrow text-indigo-500">01 · Role details</p>
+                    <Field required label="Job Title" onChange={(e) => handleInputChange('title', e.target.value)} />
+                    <Field required label="Company Name" onChange={(e) => handleInputChange('companyName', e.target.value)} />
+                    <Field required label="Location" onChange={(e) => handleInputChange('location', e.target.value)} />
+                    <Field required label="Salary" onChange={(e) => handleInputChange('salary', e.target.value)} />
+                    <Field required label="Experience Required" onChange={(e) => handleInputChange('experienceRequired', e.target.value)} />
+                </div>
+
+                {/* Right column */}
+                <div className="space-y-4">
+                    <p className="eyebrow text-indigo-500">02 · Description & requirements</p>
+                    <Field as="textarea" required label="Description" onChange={(e) => handleInputChange('description', e.target.value)} />
+                    <Field required label="Skills Required" onChange={(e) => handleInputChange('skillsRequired', e.target.value)} />
+                    <Field label="Job URL (Optional)" onChange={(e) => handleInputChange('url', e.target.value)} />
+                </div>
+            </div>
+
+            {/* Sticky footer */}
+            <div className="sticky bottom-0 z-20 flex flex-col gap-3 rounded-b-[20px] border-t border-slate-100 bg-white/90 px-4 py-4 backdrop-blur-xl sm:px-7 md:flex-row md:items-center md:justify-between md:px-9">
+                <button
+                    type="button"
+                    onClick={() => setIsModalOpen(true)}
+                    className="btn btn-soft w-full md:w-auto md:self-start"
+                >
+                    <Icon name="users" size={16} />
+                    {selectedUserIds.length > 0 ? `Selected ${selectedUserIds.length} users` : "+ Select Users to Assign"}
                 </button>
+
+                <div className="actions-m flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button type="button" onClick={onClose} className="btn btn-secondary">Cancel</button>
+                    <button type="submit" disabled={isLoading} className="btn btn-primary px-8">
+                        {isLoading ? "Posting..." : "Post Job"}
+                    </button>
+                </div>
             </div>
 
             <UserSelectionModal 
